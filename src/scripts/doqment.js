@@ -45,6 +45,15 @@ const Doqment = {
       eventBus.on("documentinit", () => {
         app.pdfLinkService.baseUrl = app.baseUrl;
       });
+      eventBus.on("pagerendered", ({ source, isDetailView }) => {
+        if (isDetailView)
+          return;
+        /* The tab URL stays the same after opening a local PDF. */
+        if (app.baseUrl === "/pages/Open%20File")
+          this.addDropZone(source, 940);
+        else if (app.baseUrl === "/pages/Try%20Again")
+          this.addDropZone(source, 845);
+      });
       const options = JSON.parse(localStorage.getItem("doqment.options"));
       if (options?.showPdfTitle === false) {
         eventBus.on("metadataloaded", () => app.setTitleUsingUrl(app.url));
@@ -65,6 +74,30 @@ const Doqment = {
     toolbarButton.before(openButton);
     openButton.outerHTML = openButton.outerHTML.replaceAll(name, "open-file");
     return toolbarButton.previousElementSibling;
+  },
+
+  addDropZone({ div, viewport }, top) {
+    let button = div.querySelector(".openDropZone");
+    if (!button) {
+      button = document.createElement("button");
+      button.type = "button";
+      button.className = "openDropZone";
+      button.setAttribute("data-l10n-id", "pdfjs-open-file-button");
+      button.setAttribute("aria-labelledby", "secondaryOpenFile");
+      const input = document.getElementById("fileInput");
+      if (input)
+        input.accept = "application/pdf,.pdf";
+      button.addEventListener("click", () => this.config.secondaryOpen.click());
+      div.append(button);
+    }
+    /* Dashed box in PDF points, transformed for the current rotation and zoom. */
+    const [x1, y1, x2, y2] = viewport.convertToViewportRectangle(
+      [160, 140, 1760, top]
+    );
+    button.style.left = Math.min(x1, x2) / viewport.width * 100 + "%";
+    button.style.top = Math.min(y1, y2) / viewport.height * 100 + "%";
+    button.style.width = Math.abs(x2 - x1) / viewport.width * 100 + "%";
+    button.style.height = Math.abs(y2 - y1) / viewport.height * 100 + "%";
   },
 
   toggleToolbar() {
