@@ -20,6 +20,19 @@
     display: none;
   }
 }
+/* Clickable drop zone on the two bundled welcome pages */
+.pdfViewer .openDropZone {
+  position: absolute;
+  z-index: 2;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.openDropZone:is(:hover, :focus-visible) {
+  outline: 2px solid Highlight;
+  outline-offset: 2px;
+}
 /* Smart zoom */
 .smartZoom #viewerContainer {
   scroll-snap-type: x mandatory;
