@@ -19,6 +19,24 @@ const Doqment = {
     };
   },
 
+  addViewerVersion() {
+    const buttons = document.querySelector("#documentPropertiesDialog .buttonRow");
+    const version = window.pdfjsLib?.version;
+    if (!buttons || !version || document.getElementById("pdfjsVersionLabel")) {
+      return;
+    }
+    const row = document.createElement("div");
+    row.className = "row";
+    const label = document.createElement("span");
+    label.id = "pdfjsVersionLabel";
+    label.textContent = "PDF.js:";
+    const field = document.createElement("p");
+    field.setAttribute("aria-labelledby", label.id);
+    field.textContent = version;
+    row.append(label, field);
+    buttons.before(row);
+  },
+
   init() {
     let path = (new URL(import.meta.url)).pathname;
     path = path.substring(0, path.lastIndexOf("/") + 1);
@@ -41,6 +59,7 @@ const Doqment = {
     });
     const app = window.PDFViewerApplication;
     getViewerEventBus(app).then(eventBus => {
+      this.addViewerVersion();
       /* Set base URL of PDF's links (bookmarks) to the original URL */
       eventBus.on("documentinit", () => {
         app.pdfLinkService.baseUrl = app.baseUrl;
